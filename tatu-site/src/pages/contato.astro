@@ -1,0 +1,109 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout
+  title="Contato — TaTu Construções"
+  description="Peça um orçamento com a TaTu Construções."
+  active="contato"
+>
+
+<section class="page-header">
+  <div class="wrap">
+    <span class="eyebrow">Contato</span>
+    <h1>Peça um orçamento.</h1>
+    <p>Conta a situação atual — retornamos com o diagnóstico e os próximos passos.</p>
+  </div>
+</section>
+
+<section class="contato-section">
+  <div class="wrap">
+    <div class="contato-grid">
+
+      <div class="contato-info">
+        <h3>Fale diretamente</h3>
+        <div class="contato-linha">
+          <strong>E-mail</strong>
+          <p>contato@tatu.example.com.br</p>
+        </div>
+      </div>
+
+      <div>
+        <div id="tatu-sucesso" style="display:none; text-align:center; padding:50px 20px; border:1px solid var(--cinza-200); border-radius:3px;">
+          <h3 style="margin-bottom:10px;">Solicitação enviada.</h3>
+          <p>Vamos retornar em breve com o orçamento.</p>
+        </div>
+
+        <form id="form-contato">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="nome">Nome</label>
+              <input type="text" id="nome" name="nome" required>
+            </div>
+            <div class="form-group">
+              <label for="telefone">Telefone / WhatsApp</label>
+              <input type="tel" id="telefone" name="telefone">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" required>
+          </div>
+          <div class="form-group">
+            <label for="servico">Tipo de serviço</label>
+            <select id="servico" name="servico">
+              <option value="">Selecione</option>
+              <option value="construcao">Construção</option>
+              <option value="reforma_residencial">Reforma residencial</option>
+              <option value="reforma_comercial">Reforma comercial</option>
+              <option value="nao-sei">Não sei ainda</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mensagem">Mensagem</label>
+            <textarea id="mensagem" name="mensagem" placeholder="Conte um pouco sobre a obra ou reforma"></textarea>
+          </div>
+          <input type="text" name="site_url" style="position:absolute; left:-9999px;" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit" class="btn btn-primary" id="btn-enviar" style="margin-top:10px;">Enviar</button>
+          <p class="form-note" id="status-envio">Respondemos o mais rápido possível.</p>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</Layout>
+
+<script>
+  const form = document.getElementById('form-contato') as HTMLFormElement;
+  const status = document.getElementById('status-envio') as HTMLParagraphElement;
+  const botao = document.getElementById('btn-enviar') as HTMLButtonElement;
+  const sucesso = document.getElementById('tatu-sucesso') as HTMLDivElement;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const textoOriginal = botao.textContent;
+    botao.disabled = true;
+    botao.textContent = 'Enviando...';
+    status.textContent = '';
+
+    try {
+      const resposta = await fetch('/api/lead', { method: 'POST', body: new FormData(form) });
+      const dados = await resposta.json();
+
+      if (resposta.ok) {
+        form.reset();
+        form.style.display = 'none';
+        sucesso.style.display = 'block';
+      } else {
+        status.textContent = dados.error || 'Não foi possível enviar. Tenta de novo ou fala pelo WhatsApp.';
+        botao.disabled = false;
+        botao.textContent = textoOriginal;
+      }
+    } catch {
+      status.textContent = 'Não foi possível enviar. Tenta de novo ou fala pelo WhatsApp.';
+      botao.disabled = false;
+      botao.textContent = textoOriginal;
+    }
+  });
+</script>
